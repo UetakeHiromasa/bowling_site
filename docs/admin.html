@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ボウリング大会 幹事ページ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;align-items:center}
+nav button{flex:none;font:700 16px "Zen Kaku Gothic New";background:none;border:0;color:var(--mute);padding:14px 16px;min-height:48px;cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav button .n{font-size:13px;color:var(--mute);margin-left:4px}
+#sync{margin-left:auto;flex:none;font-size:13px;color:var(--mute);white-space:nowrap;padding-left:12px}
+#sync.bad{color:var(--red);font-weight:700}
+main section{padding:28px 0 64px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start}
+.side{display:grid;gap:20px}
+.x{background:none;border:0;color:var(--mute);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.ptable input{padding:8px;min-height:40px}
+.ptable .n3{width:4.6em;text-align:right}
+.switch{display:flex;align-items:center;gap:12px;font-weight:700}
+.switch input{width:52px;height:30px;min-height:0;appearance:none;background:var(--line);border-radius:999px;position:relative;cursor:pointer;flex:none;border:0;padding:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:25px}
+#qr{background:#fff;padding:10px;border-radius:10px;width:fit-content;margin-top:12px}
+#qr img,#qr canvas{display:block;width:150px;height:150px}
+.link{font-size:14px;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:var(--redsoft);border:1px solid var(--red);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:20px}
+.lane{border-radius:12px;overflow:hidden;background:var(--gutter);padding:0 10px 10px}
+.lane .hd{display:flex;justify-content:space-between;align-items:center;color:#f3ece2;padding:10px 4px;gap:8px}
+.lane .hd b{font:400 20px "Dela Gothic One"}
+.lane .hd span{font-size:12px;opacity:.8;text-align:right}
+.board{background:repeating-linear-gradient(90deg,var(--wood) 0 14px,var(--wood2) 14px 15px);border-radius:6px;padding:10px;min-height:120px}
+.board ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.board li{flex-wrap:wrap;background:var(--card);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.board li small{color:var(--mute);font-size:12px;white-space:nowrap}
+.board li i{font-style:normal;font-weight:700;color:var(--red);font-size:13px;margin-right:6px}
+.lanegroup{margin-bottom:22px}
+.lanegroup h3 .pill{background:var(--gutter);color:#f3ece2;border-radius:8px;padding:2px 10px;font:400 15px "Dela Gothic One"}
+.sc input{width:5.2em;text-align:right;padding:8px;font-variant-numeric:tabular-nums}
+.sc input.bad{border-color:var(--red);background:var(--redsoft)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;margin:8px 0 26px}
+.pd{border-radius:14px 14px 6px 6px;padding:16px;text-align:center;color:#fff}
+.pd .r{font:400 30px "Dela Gothic One"}
+.pd .nm{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.pd .pt{font-size:15px;opacity:.9;white-space:nowrap}
+.pd.p1{background:var(--red);min-height:190px}.pd.p2{background:#5b5048;min-height:160px}.pd.p3{background:#9a7442;min-height:135px}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px}
+.aw{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.aw small{color:var(--mute);font-size:13px;display:block}
+.aw b{font-size:18px;overflow-wrap:anywhere}
+.aw span{float:right;font:400 22px "Dela Gothic One";color:var(--gold)}
+tr.top td:first-child{font-weight:700;color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--wood2);min-width:2px}
+#login{max-width:420px;margin:40px auto}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.podium{gap:8px}.pd{padding:10px}.pd .nm{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1><input id="title" aria-label="大会名" value="ボウリング大会"></h1>
+  <p class="sub">幹事ページ：参加登録の受付 → レーン分け → スコア入力 → 採点結果。変更は自動でサーバーに保存されます。</p>
+</header>
+
+<form class="card" id="login" hidden>
+  <h2>幹事ログイン</h2>
+  <label for="pw" style="margin-top:14px">パスワード</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <p class="err" id="loginErr" role="alert"></p>
+  <button class="btn pri" type="submit">ログイン</button>
+</form>
+
+<div id="app" hidden>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-t="players" aria-selected="true">参加者<span class="n" id="nP"></span></button>
+  <button role="tab" data-t="lanes" aria-selected="false">レーン分け</button>
+  <button role="tab" data-t="scores" aria-selected="false">スコア入力</button>
+  <button role="tab" data-t="results" aria-selected="false">採点結果</button>
+  <span id="sync">保存済み</span>
+</div></nav>
+
+<main class="wrap">
+<section id="players">
+  <h2>参加者</h2>
+  <p class="lead">参加者が登録ページから入れた内容が自動で反映されます（20秒ごとに更新）。データはGoogleスプレッドシートに保存され、順位表は「結果」シートにも書き出されます。チームとハンデ（HDCP）は幹事がここで設定します。</p>
+  <div class="grid2" style="margin-top:16px">
+    <div class="side">
+      <div class="card">
+        <h3>参加登録の受付</h3>
+        <label class="switch"><input type="checkbox" id="open"> <span id="openText">受付中</span></label>
+        <p class="hint">締め切ると、参加者は登録・変更・取り消しができなくなります。</p>
+        <label style="margin-top:16px">登録ページのURL</label>
+        <div class="link" id="regUrl"></div>
+        <div class="row"><button class="btn" id="copyUrl">URLをコピー</button></div>
+        <div id="qr" aria-label="登録ページのQRコード"></div>
+      </div>
+      <div class="card">
+        <h3>幹事がまとめて追加</h3>
+        <label for="bulk">1行に1人：「名前,最高スコア,レベル,チーム,ハンデ」（名前以外は省略可）</label>
+        <textarea id="bulk" placeholder="山田 太郎,150,7,Aチーム&#10;佐藤 花子,90,3"></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn pri" id="addBulk">追加する</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>登録済み <span id="cnt" class="tag"></span></h3>
+      <div id="plist"></div>
+    </div>
+  </div>
+</section>
+
+<section id="lanes" hidden>
+  <h2>レーン分け</h2>
+  <p class="lead">「実力を均等に」は、最高スコアと経験レベルから出した実力指数でレーンの強さをそろえます。全員のスコアが入った後は、実際の平均スコアを使います。</p>
+  <div class="card">
+    <div class="row">
+      <div><label for="laneCount">レーン数</label><input id="laneCount" type="number" min="1" max="60" inputmode="numeric"></div>
+      <div><label for="laneStart">開始レーン番号</label><input id="laneStart" type="number" min="1" max="99" inputmode="numeric"></div>
+      <div><label for="mode">分け方</label>
+        <select id="mode">
+          <option value="skill">実力を均等に（最高スコア＋経験レベル）</option>
+          <option value="mix">チームを散らす（同じチームを別レーンへ）</option>
+          <option value="team">チームでまとめる</option>
+          <option value="random">完全ランダム</option>
+        </select></div>
+      <button class="btn pri" id="assign">振り分ける</button>
+    </div>
+    <p class="hint" id="laneHint"></p>
+  </div>
+  <div id="laneView"></div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="copyLanes">レーン表をコピー</button></div>
+</section>
+
+<section id="scores" hidden>
+  <h2>スコア入力</h2>
+  <p class="lead">各ゲームのトータルスコア（0〜300）を入力します。Enterで次の欄へ進みます。</p>
+  <div class="card" style="margin-bottom:20px"><div class="row"><div style="flex:0 1 200px"><label for="games">ゲーム数</label><input id="games" type="number" min="1" max="10" inputmode="numeric"></div></div></div>
+  <div id="scoreView"></div>
+</section>
+
+<section id="results" hidden>
+  <h2>採点結果</h2>
+  <p class="lead" id="resLead"></p>
+  <div id="resView"></div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="copyRes">結果をコピー</button><button class="btn ghost" id="resetAll">大会データをすべてリセット</button><button class="btn ghost" id="logout">ログアウト</button></div>
+</section>
+</main>
+</div>
+
+<dialog id="dlg"><p id="dlgMsg" style="margin:0 0 18px"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">キャンセル</button><button class="btn pri" id="dlgYes">OK</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEYPW='';try{KEYPW=sessionStorage.getItem('bowling-admin')||''}catch(e){}
+let S=null,P=[];
+const byId=id=>P.find(p=>p.id===id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+function ask(msg){return new Promise(res=>{const d=$('dlg');$('dlgMsg').textContent=msg;d.showModal();const done=v=>{d.close();res(v)};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false)})}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('コピーしました')}catch(e){toast('コピーできませんでした')}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function sync(t,bad){const s=$('sync');s.textContent=t;s.classList.toggle('bad',!!bad)}
+
+async function api(body){
+  try{return body?await callApi('admin.'+body.action,{...body,key:KEYPW}):await callApi('admin.get',{key:KEYPW})}
+  catch(e){if(e.status===401)showLogin(e.message);throw e}}
+
+/* login */
+function showLogin(msg){$('app').hidden=true;$('login').hidden=false;$('loginErr').textContent=msg||''}
+$('login').addEventListener('submit',async e=>{e.preventDefault();KEYPW=$('pw').value;try{await boot();try{sessionStorage.setItem('bowling-admin',KEYPW)}catch(e){}}catch(err){$('loginErr').textContent=err.message}});
+$('logout').onclick=()=>{try{sessionStorage.removeItem('bowling-admin')}catch(e){}KEYPW='';showLogin()};
+
+async function boot(){
+  const j=await api();S=j.state;P=j.players;
+  $('login').hidden=true;$('app').hidden=false;
+  const url=new URL('./',location.href).href;$('regUrl').textContent=url;
+  if(window.QRCode&&!$('qr').childElementCount){try{new QRCode($('qr'),{text:url,width:300,height:300})}catch(e){$('qr').hidden=true}}else if(!window.QRCode)$('qr').hidden=true;
+  render();
+}
+
+/* saving: state is debounced; players are saved per change */
+let saveT=null,saving=false,dirty=false;
+function saveState(){dirty=true;sync('保存中…');clearTimeout(saveT);saveT=setTimeout(flush,1200)}
+// 保存は1件ずつ順番に送る（古い内容で上書きしないため）
+async function flush(){if(saving)return;saving=true;while(dirty){dirty=false;try{await api({action:'saveState',state:S})}catch(e){sync('保存できませんでした（もう一度操作すると再送します）',true);saving=false;return}}saving=false;sync('保存済み')}
+addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}});
+async function patchPlayer(id,patch){sync('保存中…');try{const j=await api({action:'updatePlayer',id,patch});const i=P.findIndex(p=>p.id===id);if(i>=0)P[i]=j.player;sync('保存済み')}catch(e){sync('保存できませんでした',true);toast(e.message)}}
+
+/* poll for new registrations */
+setInterval(async()=>{if(document.hidden||$('app').hidden)return;try{const j=await api();const sig=x=>JSON.stringify(x.map(p=>[p.id,p.updatedAt||p.createdAt]));
+  if(sig(j.players)!==sig(P)){const n=j.players.length-P.length;P=j.players;if(!document.activeElement?.closest('#plist,#scoreView'))render();else renderCounts();if(n>0)toast(`${n}人が新しく登録しました`)}}catch(e){}},20000);
+
+const G=()=>Math.max(1,Math.min(10,+S.games||1));
+function stat(p){const arr=(S.scores[p.id]||[]).slice(0,G());const v=arr.filter(x=>x!==''&&x!=null).map(Number);
+  const raw=v.reduce((a,b)=>a+b,0),hd=(+p.hd||0)*v.length;return{n:v.length,raw,total:raw+hd,avg:v.length?raw/v.length:0,high:v.length?Math.max(...v):0}}
+// 実力指数（0〜100）：最高スコア(300点満点)とレベル(10満点)を半分ずつ
+const skill=p=>Math.round((p.best||0)/300*50+(p.level||1)*5);
+
+/* tabs */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['players','lanes','scores','results'].forEach(s=>$(s).hidden=s!==t);render()}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+const current=()=>tabs.find(b=>b.getAttribute('aria-selected')==='true').dataset.t;
+
+/* players */
+const teams=()=>[...new Set(P.map(p=>p.team).filter(Boolean))];
+function renderCounts(){$('nP').textContent=P.length||'';$('cnt').textContent=P.length+'人'}
+function renderPlayers(){
+  renderCounts();$('open').checked=!!S.open;$('openText').textContent=S.open?'受付中':'締め切り';
+  if(!P.length){$('plist').innerHTML='<div class="empty">まだ誰も登録していません。登録ページのURLかQRコードを参加者に送ってください。</div>';return}
+  $('plist').innerHTML='<div class="scroll"><table class="ptable"><thead><tr><th>名前</th><th class="num">最高</th><th class="num">Lv</th><th>チーム</th><th class="num">HDCP</th><th></th></tr></thead><tbody>'+
+  P.map(p=>{const id=esc(p.id);return `<tr><td><input data-f="name" data-id="${id}" value="${esc(p.name)}" aria-label="名前" style="min-width:8em"></td><td class="num"><input class="n3" data-f="best" data-id="${id}" value="${esc(p.best)}" inputmode="numeric" aria-label="最高スコア"></td><td class="num"><input class="n3" style="width:3.4em" data-f="level" data-id="${id}" value="${esc(p.level)}" inputmode="numeric" aria-label="経験レベル"></td><td><input data-f="team" data-id="${id}" value="${esc(p.team)}" list="teams" aria-label="チーム" style="min-width:6em"></td><td class="num"><input class="n3" data-f="hd" data-id="${id}" value="${esc(p.hd||'')}" inputmode="numeric" aria-label="ハンデ"></td><td><button class="x" data-del="${id}" aria-label="${esc(p.name)}を削除">×</button></td></tr>`}).join('')+
+  '</tbody></table></div><datalist id="teams">'+teams().map(t=>`<option value="${esc(t)}">`).join('')+'</datalist><p class="hint">最高スコア・レベルは参加者が入力した値です。間違いがあればここで直せます。</p>'}
+$('plist').addEventListener('change',e=>{const i=e.target;if(!i.dataset.id)return;const f=i.dataset.f;let v=i.value.trim();
+  if(f==='best'&&!(/^\d+$/.test(v)&&+v<=300)){toast('最高スコアは0〜300');i.value=byId(i.dataset.id).best;return}
+  if(f==='level'&&!(/^\d+$/.test(v)&&+v>=1&&+v<=10)){toast('レベルは1〜10');i.value=byId(i.dataset.id).level;return}
+  if(f!=='name'&&f!=='team')v=parseInt(v)||0;patchPlayer(i.dataset.id,{[f]:v})});
+$('plist').addEventListener('click',async e=>{const id=e.target.dataset.del;if(!id)return;const p=byId(id);if(!await ask(`${p.name} さんを削除しますか？`))return;
+  try{await api({action:'deletePlayer',id});P=P.filter(x=>x.id!==id);S.lanes=S.lanes.map(l=>l.filter(x=>x!==id));delete S.scores[id];saveState();render()}catch(err){toast(err.message)}});
+$('open').onchange=e=>{S.open=e.target.checked;$('openText').textContent=S.open?'受付中':'締め切り';saveState()};
+$('copyUrl').onclick=()=>copy($('regUrl').textContent);
+$('addBulk').onclick=async()=>{const lines=$('bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length){toast('名前を入力してください');return}
+  const players=lines.map(l=>{const c=l.split(/[,\t、，]/).map(s=>s.trim());const o={name:c[0]};if(c[1])o.best=+c[1];if(c[2])o.level=+c[2];if(c[3])o.team=c[3];if(c[4])o.hd=+c[4];return o});
+  try{const j=await api({action:'addPlayers',players});P=P.concat(j.added);$('bulk').value='';render();toast(`${j.added.length}人を追加しました`+(j.skipped.length?`（同名のため${j.skipped.length}人スキップ）`:''))}catch(err){toast(err.message)}};
+
+/* lanes */
+function assign(){
+  const n=Math.max(1,Math.min(60,+S.laneCount||1));const L=Array.from({length:n},()=>[]);let ps=shuffle(P);
+  if(S.mode==='random'){ps.forEach((p,i)=>L[i%n].push(p.id))}
+  else if(S.mode==='mix'){const g={};ps.forEach(p=>(g[p.team||'—']??=[]).push(p));let k=0;Object.values(g).sort((a,b)=>b.length-a.length).forEach(arr=>arr.forEach(p=>{
+      let best=null;for(let t=0;t<n;t++){const li=(k+t)%n;const same=L[li].filter(id=>(byId(id).team||'—')===(p.team||'—')).length;const sc=same*100+L[li].length;if(best==null||sc<best.sc)best={li,sc}}L[best.li].push(p.id);k++}))}
+  else if(S.mode==='team'){const g={};ps.forEach(p=>(g[p.team||'—']??=[]).push(p));const all=shuffle(Object.keys(g)).flatMap(t=>g[t]);const size=Math.ceil(all.length/n);all.forEach((p,i)=>L[Math.min(n-1,Math.floor(i/size))].push(p.id))}
+  else{const useAvg=P.length&&P.every(p=>stat(p).n>0);const str=p=>useAvg?stat(p).avg:skill(p);
+    ps.sort((a,b)=>str(b)-str(a));ps.forEach((p,i)=>{const r=Math.floor(i/n),c=i%n;L[r%2?n-1-c:c].push(p.id)})}
+  S.lanes=L;saveState();render();toast('振り分けました')}
+function renderLanes(){
+  $('laneCount').value=S.laneCount;$('laneStart').value=S.laneStart;$('mode').value=S.mode;
+  const n=P.length,lc=Math.max(1,+S.laneCount||1);
+  $('laneHint').textContent=n?`${n}人 ÷ ${lc}レーン → 1レーン ${Math.floor(n/lc)}〜${Math.ceil(n/lc)}人`:'先に参加者を登録してください。';
+  const assigned=new Set(S.lanes.flat());const un=P.filter(p=>!assigned.has(p.id));
+  if(!S.lanes.flat().length){$('laneView').innerHTML='<div class="empty" style="margin-top:20px">まだ振り分けていません。</div>';return}
+  $('laneView').innerHTML=(un.length?`<p class="hint" style="margin-top:16px">未割り当て（あとから登録した人など）：${un.map(p=>esc(p.name)).join('、')}。もう一度「振り分ける」と含まれます。</p>`:'')+'<div class="lanes">'+S.lanes.map((l,i)=>{const ms=l.map(byId).filter(Boolean);const avg=f=>ms.length?(ms.reduce((a,p)=>a+f(p),0)/ms.length):0;
+    return `<div class="lane"><div class="hd"><b>${(+S.laneStart||1)+i}番レーン</b><span>${ms.length}人・平均Lv ${avg(p=>p.level||1).toFixed(1)}<br>平均ベスト ${Math.round(avg(p=>p.best||0))}</span></div><div class="board"><ol>${ms.map((p,j)=>`<li><span><i>${j+1}</i>${esc(p.name)}</span><small><span class="lv">Lv${esc(p.level)}</span> ${esc(p.best)}${p.team?' · '+esc(p.team):''}</small></li>`).join('')||'<li><small>空き</small></li>'}</ol></div></div>`}).join('')+'</div>'}
+$('laneCount').onchange=e=>{S.laneCount=Math.max(1,Math.min(60,parseInt(e.target.value)||1));saveState();renderLanes()};
+$('laneStart').onchange=e=>{S.laneStart=Math.max(1,parseInt(e.target.value)||1);saveState();renderLanes()};
+$('mode').onchange=e=>{S.mode=e.target.value;saveState()};
+$('assign').onclick=()=>{if(!P.length){toast('参加者がいません');return}assign()};
+$('copyLanes').onclick=()=>copy(S.lanes.map((l,i)=>`${(+S.laneStart||1)+i}番レーン：`+l.map(id=>byId(id)?.name).filter(Boolean).join('、')).join('\n'));
+
+/* scores */
+function groups(){const seen=new Set();const out=S.lanes.map((l,i)=>({name:((+S.laneStart||1)+i)+'番レーン',ids:l.filter(id=>byId(id)&&!seen.has(id)&&seen.add(id))})).filter(g=>g.ids.length);
+  const rest=P.filter(p=>!seen.has(p.id)).map(p=>p.id);if(rest.length)out.push({name:out.length?'未割り当て':'全員',ids:rest});return out}
+function renderScores(){
+  $('games').value=S.games;const g=G();
+  if(!P.length){$('scoreView').innerHTML='<div class="empty">参加者が登録されるとここにスコア表が出ます。</div>';return}
+  $('scoreView').innerHTML=groups().map(gr=>`<div class="lanegroup card"><h3><span class="pill">${esc(gr.name)}</span></h3><div class="scroll"><table class="sc"><thead><tr><th>名前</th>${Array.from({length:g},(_,k)=>`<th class="num">${k+1}G</th>`).join('')}<th class="num">HDCP</th><th class="num">合計</th></tr></thead><tbody>${gr.ids.map(id=>{const p=byId(id),s=stat(p),a=S.scores[id]||[];
+    return `<tr><td style="white-space:nowrap">${esc(p.name)}</td>${Array.from({length:g},(_,k)=>`<td class="num"><input data-id="${esc(id)}" data-g="${k}" value="${esc(a[k]??'')}" inputmode="numeric" aria-label="${esc(p.name)} ${k+1}ゲーム目"></td>`).join('')}<td class="num">${p.hd?'+'+(+p.hd):'—'}</td><td class="num" data-tot="${esc(id)}"><b>${s.n?s.total:'—'}</b></td></tr>`}).join('')}</tbody></table></div></div>`).join('')}
+$('games').onchange=e=>{S.games=Math.max(1,Math.min(10,parseInt(e.target.value)||1));saveState();renderScores()};
+$('scoreView').addEventListener('input',e=>{const i=e.target;if(!i.dataset.id)return;const v=i.value.trim();const ok=v===''||(/^\d+$/.test(v)&&+v<=300);i.classList.toggle('bad',!ok);if(!ok)return;
+  const a=S.scores[i.dataset.id]??=[];while(a.length<=+i.dataset.g)a.push('');a[+i.dataset.g]=v===''?'':+v;saveState();
+  const s=stat(byId(i.dataset.id));const c=document.querySelector(`[data-tot="${CSS.escape(i.dataset.id)}"]`);if(c)c.innerHTML='<b>'+(s.n?s.total:'—')+'</b>'});
+$('scoreView').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.id)return;e.preventDefault();const all=[...document.querySelectorAll('#scoreView input')];const n=all[all.indexOf(e.target)+1];if(n){n.focus();n.select()}});
+
+/* results */
+function rank(arr,key){let r=0,prev=null;return arr.map((x,i)=>{if(x[key]!==prev){r=i+1;prev=x[key]}return Object.assign(x,{rank:r})})}
+function results(){const ps=P.map(p=>Object.assign({p},stat(p))).filter(x=>x.n);ps.sort((a,b)=>b.total-a.total||b.high-a.high);rank(ps,'total');
+  const tm={};ps.forEach(x=>{const t=x.p.team;if(!t)return;(tm[t]??={team:t,total:0,members:0});tm[t].total+=x.total;tm[t].members++});
+  const ts=Object.values(tm).map(t=>Object.assign(t,{avg:t.total/t.members}));ts.sort((a,b)=>b.avg-a.avg);rank(ts,'avg');return{ps,ts}}
+function renderResults(){const {ps,ts}=results();const g=G();
+  $('resLead').textContent=`${g}ゲームのトータル（スコア＋ハンデ）で順位を出しています。同点は同順位です。`;
+  if(!ps.length){$('resView').innerHTML='<div class="empty">スコアが入力されるとここに順位が出ます。</div>';return}
+  const pod=[ps[1],ps[0],ps[2]].map((x,i)=>x?`<div class="pd p${[2,1,3][i]}"><div class="r">${x.rank}位</div><div class="nm">${esc(x.p.name)}</div><div class="pt">${x.total}点</div></div>`:'<div></div>').join('');
+  const hi=ps.reduce((a,b)=>b.high>a.high?b:a);const av=ps.slice().sort((a,b)=>b.avg-a.avg)[0];const boo=ps.length>=3?ps[ps.length-2]:null;
+  // 成長賞：自己ベスト（登録時の最高スコア）を一番上回った人
+  const gr=ps.map(x=>({x,d:x.high-(x.p.best||0)})).sort((a,b)=>b.d-a.d)[0];
+  const max=ps[0].total||1;
+  $('resView').innerHTML=`<div class="podium">${pod}</div>
+  <div class="awards"><div class="aw"><span>${hi.high}</span><small>ハイゲーム賞</small><b>${esc(hi.p.name)}</b></div><div class="aw"><span>${av.avg.toFixed(1)}</span><small>アベレージ賞（ハンデなし）</small><b>${esc(av.p.name)}</b></div>${gr&&gr.d>0?`<div class="aw"><span>+${gr.d}</span><small>自己ベスト更新賞</small><b>${esc(gr.x.p.name)}</b></div>`:''}${boo?`<div class="aw"><span>${boo.total}</span><small>ブービー賞</small><b>${esc(boo.p.name)}</b></div>`:''}${ts[0]?`<div class="aw"><span>${ts[0].avg.toFixed(1)}</span><small>優勝チーム（1人平均）</small><b>${esc(ts[0].team)}</b></div>`:''}</div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)"><div class="card"><h3>個人順位</h3><div class="scroll"><table><thead><tr><th>順位</th><th>名前</th><th class="num">合計</th><th class="num">平均</th><th class="num">HG</th><th style="width:20%"></th></tr></thead><tbody>${ps.map(x=>`<tr class="${x.rank<=3?'top':''}"><td>${x.rank}</td><td>${esc(x.p.name)}${x.n<g?` <span class="tag">${x.n}/${g}G</span>`:''}${x.high>(x.p.best||0)?' <span class="tag">自己ベスト!</span>':''}</td><td class="num"><b>${x.total}</b></td><td class="num">${x.avg.toFixed(1)}</td><td class="num">${x.high}</td><td><div class="bar" style="width:${(x.total/max*100).toFixed(1)}%"></div></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>チーム順位</h3>${ts.length?`<div class="scroll"><table><thead><tr><th>順位</th><th>チーム</th><th class="num">人数</th><th class="num">1人平均</th></tr></thead><tbody>${ts.map(t=>`<tr class="${t.rank===1?'top':''}"><td>${t.rank}</td><td>${esc(t.team)}</td><td class="num">${t.members}</td><td class="num"><b>${t.avg.toFixed(1)}</b></td></tr>`).join('')}</tbody></table></div><p class="hint">人数の違うチームでも公平になるよう、1人あたりの平均で比べています。</p>`:'<p class="hint">チームが設定されていません。</p>'}</div></div>`}
+$('copyRes').onclick=()=>{const {ps,ts}=results();copy(`【${S.title}】個人順位\n`+ps.map(x=>`${x.rank}位 ${x.p.name} ${x.total}点（平均${x.avg.toFixed(1)} / HG${x.high}）`).join('\n')+(ts.length?'\n\nチーム順位\n'+ts.map(t=>`${t.rank}位 ${t.team} 1人平均${t.avg.toFixed(1)}`).join('\n'):''))};
+$('resetAll').onclick=async()=>{if(!await ask('参加者・レーン・スコアをすべて削除します。元に戻せません。よろしいですか？'))return;try{await api({action:'reset'});await boot();show('players');toast('リセットしました')}catch(e){toast(e.message)}};
+
+$('title').onchange=e=>{S.title=e.target.value.trim()||'ボウリング大会';saveState()};
+function render(){if(!S)return;$('title').value=S.title;document.title=S.title+' 幹事ページ';const t=current();renderPlayers();if(t==='lanes')renderLanes();if(t==='scores')renderScores();if(t==='results')renderResults()}
+
+if(KEYPW)boot().catch(()=>showLogin());else showLogin();
+}
+</script>
+</body>
+</html>

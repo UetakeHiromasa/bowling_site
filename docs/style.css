@@ -1,0 +1,54 @@
+/* ボウリング場のレーン（メープル板・ガター・ピンの赤）をモチーフにした共通スタイル */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f2,#17120e);--ink:light-dark(#1d1a17,#f3ece2);--mute:light-dark(#6b6259,#b5a998);
+--card:light-dark(#ffffff,#221b15);--line:light-dark(#e6ddd0,#3a2f25);
+--wood:light-dark(#e8c98f,#8a6a3c);--wood2:light-dark(#dcb878,#7a5c32);--gutter:light-dark(#3b332c,#0c0907);
+--red:#d62b2b;--redsoft:light-dark(#fde7e5,#3b1a17);--gold:light-dark(#b78512,#e5b84a);--ok:light-dark(#1f7a4a,#5fd39a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 18px}
+h1{font:400 clamp(28px,5vw,44px)/1.1 "Dela Gothic One",sans-serif;margin:0;text-wrap:balance}
+h1 input{font:inherit;color:inherit;background:none;border:0;border-bottom:2px dashed transparent;width:100%;padding:0}
+h1 input:hover,h1 input:focus{border-bottom-color:var(--wood2);outline:none}
+h2{font:400 24px/1.2 "Dela Gothic One";margin:0 0 6px}
+h3{font-size:17px;margin:0 0 10px}
+.sub,.lead{color:var(--mute);margin:6px 0 0}
+.lead{margin:0 0 20px}
+.lanebar{height:110px;background:var(--gutter);position:relative;overflow:hidden}
+.lanebar svg{position:absolute;inset:0;width:100%;height:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input,select,textarea{font:16px "Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:130px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 140px}
+.btn{font:700 15px "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:hover:not(:disabled){filter:brightness(.96)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.err{color:var(--red);font-weight:700;font-size:14px;margin:8px 0 0;min-height:1.4em}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--redsoft);white-space:nowrap}
+.lv{display:inline-block;font:700 12px/1 "Zen Kaku Gothic New";padding:4px 7px;border-radius:6px;background:var(--gutter);color:#f3ece2;white-space:nowrap}
+.empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:16px;padding:22px;max-width:380px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+[hidden]{display:none!important}
+/* レベル選択（1〜10のボタン） */
+.levels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.levels input{position:absolute;opacity:0;width:1px;height:1px}
+.levels label{margin:0;display:grid;place-items:center;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:400 18px "Dela Gothic One";cursor:pointer}
+.levels input:checked+label{background:var(--red);border-color:var(--red);color:#fff}
+.levels input:focus-visible+label{outline:3px solid var(--red);outline-offset:2px}
+.lvdesc{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:480px){.levels{grid-template-columns:repeat(5,minmax(0,1fr))}}

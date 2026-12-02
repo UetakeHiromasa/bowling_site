@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ボウリング大会 参加登録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="api.js"></script>
+<style>
+.page{max-width:620px}
+main{padding:24px 0 64px;display:grid;gap:20px}
+.done{border-color:var(--ok)}
+.done h2{color:var(--ok)}
+.summary{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 18px}
+.summary dt{color:var(--mute);font-size:14px}
+.summary dd{margin:0;font-weight:700}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.names li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px}
+.closed{background:var(--redsoft);border-color:var(--red)}
+.best{display:flex;align-items:center;gap:10px}
+.best input{max-width:8em;text-align:right;font-size:20px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="wrap page">
+  <h1 id="title">ボウリング大会</h1>
+  <p class="sub">参加登録フォーム。名前・最高スコア・経験レベルを入力してください。レーン分けの参考にします。</p>
+</header>
+<div class="lanebar" aria-hidden="true">
+<svg viewBox="0 0 1200 110" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f1d6a2"/><stop offset="1" stop-color="#d9b373"/></linearGradient>
+    <g id="pin"><ellipse cx="0" cy="22" rx="7" ry="3" fill="rgba(0,0,0,.25)"/><path d="M0-20c4 0 5 4 4 8-1 3-3 5-2 8 2 5 5 9 5 15 0 8-3 11-7 11s-7-3-7-11c0-6 3-10 5-15 1-3-1-5-2-8-1-4 0-8 4-8z" fill="#fff"/><rect x="-3.6" y="-8" width="7.2" height="2.2" fill="#d62b2b"/><rect x="-3.4" y="-4.6" width="6.8" height="2.2" fill="#d62b2b"/></g>
+    <path id="ar" d="M0 0l9 14H-9z" fill="#7a3b1c" opacity=".8"/>
+  </defs>
+  <rect y="18" width="1200" height="74" fill="url(#wd)"/>
+  <g stroke="#c9a061" stroke-width="1" opacity=".7"><path d="M0 32H1200M0 46H1200M0 60H1200M0 74H1200M0 88H1200"/></g>
+  <g transform="translate(330 55) rotate(90)"><use href="#ar" x="-24"/><use href="#ar" x="0"/><use href="#ar" x="24"/></g>
+  <line x1="120" y1="18" x2="120" y2="92" stroke="#7a3b1c" stroke-width="3"/>
+  <g transform="translate(1020 0)"><use href="#pin" x="0" y="55"/><use href="#pin" x="26" y="40"/><use href="#pin" x="26" y="70"/><use href="#pin" x="52" y="27"/><use href="#pin" x="52" y="55"/><use href="#pin" x="52" y="83"/></g>
+  <g class="ball"><circle cx="60" cy="55" r="20" fill="#d62b2b"/><circle cx="54" cy="47" r="3" fill="#5a1010"/><circle cx="63" cy="46" r="3" fill="#5a1010"/><circle cx="58" cy="56" r="3.4" fill="#5a1010"/></g>
+</svg>
+</div>
+
+<main class="wrap page">
+  <div class="card closed" id="closedBox" hidden><h2>受付は締め切りました</h2><p style="margin:0">登録の追加・変更は幹事に直接連絡してください。</p></div>
+
+  <form class="card" id="form" novalidate>
+    <h2 id="formTitle">参加登録</h2>
+    <div style="margin:16px 0">
+      <label for="name">名前</label>
+      <input id="name" name="name" maxlength="30" autocomplete="name" placeholder="例：山田 太郎" required>
+      <p class="hint">同じ名前の人がいるとき用に、フルネームがおすすめです。</p>
+    </div>
+    <div style="margin:16px 0">
+      <label for="best">これまでの最高スコア</label>
+      <div class="best"><input id="best" name="best" type="number" inputmode="numeric" min="0" max="300" placeholder="120" required><span>点</span></div>
+      <p class="hint">覚えていなければだいたいでOK。初めての人は 0 と入れてください。</p>
+    </div>
+    <fieldset style="border:0;padding:0;margin:16px 0">
+      <legend style="font-weight:700;font-size:14px;margin-bottom:6px">経験レベル（1〜10）</legend>
+      <div class="levels" id="levels"></div>
+      <div class="lvdesc"><span>1：ほぼ初めて</span><span>5：年に数回</span><span>10：マイボール持ち</span></div>
+      <p class="hint" id="lvText">自分の感覚で選んでください。</p>
+    </fieldset>
+    <p class="err" id="err" role="alert"></p>
+    <div class="row"><button class="btn pri" id="submit" type="submit">登録する</button><button class="btn ghost" id="cancelEdit" type="button" hidden>変更をやめる</button></div>
+  </form>
+
+  <div class="card done" id="done" hidden>
+    <h2>登録できました</h2>
+    <dl class="summary" id="summary"></dl>
+    <p class="hint" style="margin:0 0 14px">このブラウザで開けば、あとから変更・取り消しができます。</p>
+    <div class="row"><button class="btn" id="edit">内容を変更</button><button class="btn ghost" id="withdraw">参加を取り消す</button></div>
+  </div>
+
+  <section class="card">
+    <h3>登録済み <span class="tag" id="count">—</span></h3>
+    <ul class="names" id="names"><li>読み込み中…</li></ul>
+  </section>
+</main>
+
+<dialog id="dlg"><p id="dlgMsg" style="margin:0 0 18px"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">キャンセル</button><button class="btn pri" id="dlgYes">OK</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='bowling-entry';
+const LV=['','ほぼ初めて','数回やったことがある','年に1回くらい','年に数回','年に数回・100前後','月1回くらい','よく行く・130前後','よく行く・150前後','かなり上手・170前後','マイボール持ち・180以上'];
+let me=null,open=true;
+
+function store(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
+function stored(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2000)}
+function ask(msg){return new Promise(res=>{const d=$('dlg');$('dlgMsg').textContent=msg;d.showModal();const done=v=>{d.close();res(v)};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false)})}
+
+$('levels').innerHTML=Array.from({length:10},(_,i)=>`<input type="radio" name="level" id="lv${i+1}" value="${i+1}"><label for="lv${i+1}">${i+1}</label>`).join('');
+$('levels').addEventListener('change',e=>{$('lvText').textContent=`レベル${e.target.value}：${LV[e.target.value]}（目安）`});
+
+function setLevel(n){const r=$('lv'+n);if(r){r.checked=true;$('lvText').textContent=`レベル${n}：${LV[n]}（目安）`}}
+function fill(p){$('name').value=p.name;$('best').value=p.best;setLevel(p.level)}
+
+function view(mode){ // 'form' | 'edit' | 'done'
+  const closed=!open;
+  $('closedBox').hidden=!closed;
+  $('form').hidden=mode==='done'||(closed);
+  $('done').hidden=mode!=='done';
+  $('formTitle').textContent=mode==='edit'?'登録内容を変更':'参加登録';
+  $('submit').textContent=mode==='edit'?'変更を保存':'登録する';
+  $('cancelEdit').hidden=mode!=='edit';
+  $('edit').hidden=$('withdraw').hidden=closed;
+  if(mode==='done'&&me){const p=me.player;$('summary').innerHTML='';[['名前',p.name],['最高スコア',p.best+'点'],['経験レベル','レベル'+p.level+'（'+LV[p.level]+'）']].forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('summary').append(dt,dd)})}
+}
+
+async function loadList(){
+  try{const j=await callApi('players');open=j.open;$('title').textContent=j.title;document.title=j.title+' 参加登録';
+    $('count').textContent=j.count+'人';const ul=$('names');ul.innerHTML='';
+    if(!j.names.length){const li=document.createElement('li');li.textContent='まだ誰もいません。一番乗りどうぞ！';ul.append(li)}
+    j.names.forEach(n=>{const li=document.createElement('li');li.textContent=n;ul.append(li)});
+  }catch(e){$('names').innerHTML='';$('count').textContent='—';$('err').textContent=e.message}
+}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';
+  const lv=document.querySelector('[name=level]:checked');
+  const body={name:$('name').value.trim(),best:$('best').value===''?'':Number($('best').value),level:lv?Number(lv.value):''};
+  if(!body.name){$('err').textContent='名前を入力してください';$('name').focus();return}
+  if(body.best===''||!Number.isInteger(body.best)||body.best<0||body.best>300){$('err').textContent='最高スコアは 0〜300 の整数で入力してください';$('best').focus();return}
+  if(!body.level){$('err').textContent='経験レベルを選んでください';return}
+  if(me&&!$('cancelEdit').hidden){body.id=me.id;body.token=me.token}
+  $('submit').disabled=true;
+  try{const j=await callApi('register',body);me=j;store({id:j.id,token:j.token});view('done');toast(body.id?'変更しました':'登録しました');loadList()}
+  catch(err){$('err').textContent=err.message}
+  finally{$('submit').disabled=false}
+});
+$('edit').onclick=()=>{fill(me.player);view('edit')};
+$('cancelEdit').onclick=()=>view('done');
+$('withdraw').onclick=async()=>{if(!await ask('参加登録を取り消しますか？'))return;
+  try{await callApi('withdraw',{id:me.id,token:me.token});me=null;store(null);$('form').reset();$('lvText').textContent='自分の感覚で選んでください。';view('form');toast('取り消しました');loadList()}
+  catch(err){toast(err.message)}};
+
+(async()=>{
+  await loadList();
+  const s=stored();
+  if(s){try{const j=await callApi('myEntry',{id:s.id,token:s.token});me={...s,player:j.player};view('done');return}catch(e){if(e.status===404)store(null);else $('err').textContent=e.message}}
+  view('form');
+})();
+}
+</script>
+</body>
+</html>
